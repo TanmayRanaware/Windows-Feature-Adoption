@@ -1,0 +1,38 @@
+user_id,device_id,feature_name,event_type,event_timestamp,os_version,region
+u_001,d_100,Snap Layouts,exposed,2026-01-10 10:01:00,11.0.22621,US
+u_001,d_100,Snap Layouts,enabled,2026-01-10 10:02:00,11.0.22621,US
+u_001,d_100,Snap Layouts,used,2026-01-10 10:05:00,11.0.22621,US
+u_001,d_100,Snap Layouts,used,2026-01-11 09:15:00,11.0.22621,US
+u_002,d_200,Widgets,exposed,2026-01-10 11:01:00,11.0.22621,IN
+u_002,d_200,Widgets,used,2026-01-10 11:02:00,11.0.22621,IN
+u_002,d_200,Widgets,used,2026-01-11 09:15:00,11.0.22621,IN
+u_002,d_200,Widgets,used,2026-01-17 14:30:00,11.0.22621,IN
+u_003,d_300,Focus Sessions,exposed,2026-01-10 12:00:00,11.0.22621,UK
+u_003,d_300,Focus Sessions,enabled,2026-01-10 12:01:00,11.0.22621,UK
+u_003,d_300,Focus Sessions,used,2026-01-11 08:00:00,11.0.22621,UK
+u_004,d_400,Snap Layouts,exposed,2026-01-10 13:00:00,11.0.22621,US
+u_004,d_400,Snap Layouts,enabled,2026-01-10 13:05:00,11.0.22621,US
+u_005,d_500,Widgets,exposed,2026-01-11 10:00:00,11.0.22621,CA
+u_005,d_500,Widgets,enabled,2026-01-11 10:01:00,11.0.22621,CA
+u_005,d_500,Widgets,used,2026-01-11 10:05:00,11.0.22621,CA
+u_006,d_600,Focus Sessions,exposed,2026-01-11 11:00:00,11.0.22621,US
+u_006,d_600,Focus Sessions,enabled,2026-01-11 11:01:00,11.0.22621,US
+u_007,d_700,Snap Layouts,exposed,2026-01-12 09:00:00,11.0.22621,IN
+u_007,d_700,Snap Layouts,enabled,2026-01-12 09:05:00,11.0.22621,IN
+u_007,d_700,Snap Layouts,used,2026-01-13 10:00:00,11.0.22621,IN
+u_008,d_800,Widgets,exposed,2026-01-12 10:00:00,11.0.22621,UK
+u_008,d_800,Widgets,enabled,2026-01-12 10:02:00,11.0.22621,UK
+u_008,d_800,Widgets,used,2026-01-12 10:10:00,11.0.22621,UK
+u_009,d_900,Focus Sessions,exposed,2026-01-13 08:00:00,11.0.22621,US
+u_009,d_900,Focus Sessions,enabled,2026-01-13 08:01:00,11.0.22621,US
+u_009,d_900,Focus Sessions,used,2026-01-20 09:00:00,11.0.22621,US
+u_010,d_1000,Snap Layouts,exposed,2026-01-13 14:00:00,11.0.22621,CA
+u_010,d_1000,Snap Layouts,enabled,2026-01-13 14:05:00,11.0.22621,CA
+u_001,d_100,Widgets,exposed,2026-01-14 10:00:00,11.0.22621,US
+u_001,d_100,Widgets,enabled,2026-01-14 10:01:00,11.0.22621,US
+u_001,d_100,Widgets,used,2026-01-15 11:00:00,11.0.22621,US
+u_002,d_200,Focus Sessions,exposed,2026-01-14 12:00:00,11.0.22621,IN
+u_002,d_200,Focus Sessions,enabled,2026-01-14 12:01:00,11.0.22621,IN
+u_003,d_300,Snap Layouts,exposed,2026-01-15 09:00:00,11.0.22621,UK
+u_003,d_300,Snap Layouts,enabled,2026-01-15 09:01:00,11.0.22621,UK
+u_003,d_300,Snap Layouts,used,2026-01-16 08:00:00,11.0.22621,UK

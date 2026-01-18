@@ -1,0 +1,237 @@
+{
+  "name": "PL_WindowsFeatureAdoption",
+  "properties": {
+    "description": "Orchestrates Bronze->Silver->DQ->Gold pipeline for Windows Feature Adoption analytics using Azure Databricks notebooks. Implements medallion architecture (Bronze/Silver/Gold) with data quality checks and retry logic.",
+    "activities": [
+      {
+        "name": "NB_Bronze_Ingestion",
+        "type": "DatabricksNotebook",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 60,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookPath": "/Shared/wfa/bronze_ingestion",
+          "baseParameters": {
+            "input_path": {
+              "value": "@pipeline().parameters.input_path",
+              "type": "Expression"
+            },
+            "bronze_path": {
+              "value": "@pipeline().parameters.bronze_path",
+              "type": "Expression"
+            }
+          }
+        },
+        "linkedServiceName": {
+          "referenceName": "LS_AzureDatabricks",
+          "type": "LinkedServiceReference"
+        }
+      },
+      {
+        "name": "NB_Silver_Transformations",
+        "type": "DatabricksNotebook",
+        "dependsOn": [
+          {
+            "activity": "NB_Bronze_Ingestion",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 60,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookPath": "/Shared/wfa/silver_transformations",
+          "baseParameters": {
+            "bronze_path": {
+              "value": "@pipeline().parameters.bronze_path",
+              "type": "Expression"
+            },
+            "silver_path": {
+              "value": "@pipeline().parameters.silver_path",
+              "type": "Expression"
+            },
+            "quarantine_path": {
+              "value": "@pipeline().parameters.quarantine_path",
+              "type": "Expression"
+            },
+            "max_late_days": {
+              "value": "@pipeline().parameters.max_late_days",
+              "type": "Expression"
+            }
+          }
+        },
+        "linkedServiceName": {
+          "referenceName": "LS_AzureDatabricks",
+          "type": "LinkedServiceReference"
+        }
+      },
+      {
+        "name": "NB_Data_Quality_Checks",
+        "type": "DatabricksNotebook",
+        "dependsOn": [
+          {
+            "activity": "NB_Silver_Transformations",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.06:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 60,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookPath": "/Shared/wfa/data_quality_checks",
+          "baseParameters": {
+            "silver_path": {
+              "value": "@pipeline().parameters.silver_path",
+              "type": "Expression"
+            },
+            "fail_on_dupes": {
+              "value": "@pipeline().parameters.fail_on_dupes",
+              "type": "Expression"
+            }
+          }
+        },
+        "linkedServiceName": {
+          "referenceName": "LS_AzureDatabricks",
+          "type": "LinkedServiceReference"
+        }
+      },
+      {
+        "name": "NB_Gold_Metrics",
+        "type": "DatabricksNotebook",
+        "dependsOn": [
+          {
+            "activity": "NB_Data_Quality_Checks",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 60,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookPath": "/Shared/wfa/gold_feature_adoption",
+          "baseParameters": {
+            "silver_path": {
+              "value": "@pipeline().parameters.silver_path",
+              "type": "Expression"
+            },
+            "gold_adoption_path": {
+              "value": "@pipeline().parameters.gold_adoption_path",
+              "type": "Expression"
+            },
+            "gold_funnel_path": {
+              "value": "@pipeline().parameters.gold_funnel_path",
+              "type": "Expression"
+            },
+            "gold_retention_path": {
+              "value": "@pipeline().parameters.gold_retention_path",
+              "type": "Expression"
+            }
+          }
+        },
+        "linkedServiceName": {
+          "referenceName": "LS_AzureDatabricks",
+          "type": "LinkedServiceReference"
+        }
+      }
+    ],
+    "parameters": {
+      "input_path": {
+        "type": "String",
+        "defaultValue": "dbfs:/FileStore/wfa/sample_events.csv",
+        "metadata": {
+          "description": "Path to input CSV file with raw feature events"
+        }
+      },
+      "bronze_path": {
+        "type": "String",
+        "defaultValue": "dbfs:/FileStore/wfa/bronze/feature_events_raw",
+        "metadata": {
+          "description": "Bronze layer storage path for raw events (Delta format)"
+        }
+      },
+      "silver_path": {
+        "type": "String",
+        "defaultValue": "dbfs:/FileStore/wfa/silver/feature_events_clean",
+        "metadata": {
+          "description": "Silver layer storage path for cleaned events (Delta format)"
+        }
+      },
+      "quarantine_path": {
+        "type": "String",
+        "defaultValue": "dbfs:/FileStore/wfa/silver/feature_events_quarantine",
+        "metadata": {
+          "description": "Quarantine table path for invalid/rejected records"
+        }
+      },
+      "gold_adoption_path": {
+        "type": "String",
+        "defaultValue": "dbfs:/FileStore/wfa/gold/feature_adoption_daily",
+        "metadata": {
+          "description": "Gold layer path for daily feature adoption metrics"
+        }
+      },
+      "gold_funnel_path": {
+        "type": "String",
+        "defaultValue": "dbfs:/FileStore/wfa/gold/feature_funnel_daily",
+        "metadata": {
+          "description": "Gold layer path for funnel analysis metrics"
+        }
+      },
+      "gold_retention_path": {
+        "type": "String",
+        "defaultValue": "dbfs:/FileStore/wfa/gold/feature_retention_cohorts",
+        "metadata": {
+          "description": "Gold layer path for retention cohort metrics"
+        }
+      },
+      "max_late_days": {
+        "type": "String",
+        "defaultValue": "30",
+        "metadata": {
+          "description": "Maximum days back to process late-arriving events"
+        }
+      },
+      "fail_on_dupes": {
+        "type": "String",
+        "defaultValue": "false",
+        "metadata": {
+          "description": "Whether to fail pipeline if duplicates are detected (true/false)"
+        }
+      }
+    },
+    "annotations": [
+      "windows-feature-adoption",
+      "databricks",
+      "adf",
+      "bronze-silver-gold",
+      "medallion-architecture"
+    ],
+    "folder": {
+      "name": "WFA"
+    }
+  },
+  "type": "Microsoft.DataFactory/factories/pipelines"
+}
